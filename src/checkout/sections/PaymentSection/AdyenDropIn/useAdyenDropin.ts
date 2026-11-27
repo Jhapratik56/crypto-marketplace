@@ -1,9 +1,16 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
-import type DropinElement from "@adyen/adyen-web/dist/types/components/Dropin";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { camelCase } from "lodash-es";
 import { apiErrorMessages } from "../errorMessages";
+import type {
+	DropinElement,
+	AdyenCheckoutInstanceOnAdditionalDetails,
+	AdyenCheckoutInstanceOnSubmit,
+	AdyenCheckoutInstanceState,
+	AdyenPaymentResponse,
+} from "@/checkout/sections/PaymentSection/AdyenDropIn/types";
 import {
 	type TransactionInitializeMutationVariables,
 	type TransactionProcessMutationVariables,
@@ -14,12 +21,6 @@ import { useAlerts } from "@/checkout/hooks/useAlerts";
 import { useCheckout } from "@/checkout/hooks/useCheckout";
 import { useEvent } from "@/checkout/hooks/useEvent";
 import { useSubmit } from "@/checkout/hooks/useSubmit";
-import {
-	type AdyenCheckoutInstanceOnAdditionalDetails,
-	type AdyenCheckoutInstanceOnSubmit,
-	type AdyenCheckoutInstanceState,
-	type AdyenPaymentResponse,
-} from "@/checkout/sections/PaymentSection/AdyenDropIn/types";
 import {
 	anyFormsValidating,
 	areAllFormsValid,

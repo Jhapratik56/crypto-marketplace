@@ -1,0 +1,24 @@
+[
+	{
+		"sku": "ATC-000001",
+		"name": "Blue Cotton Shirt",
+		"description": "Soft 100% cotton shirt with a regular fit. Breathable, easy to wash, and perfect for daily wear.",
+		"price": 24.99,
+		"comparePrice": 34.99,
+		"stock": 50,
+		"categoryId": "shirts",
+		"brand": "AllTheCart",
+		"tags": ["cotton shirt", "men shirt", "casual wear"],
+		"images": ["https://example.com/shirt1.jpg", "./images/shirt2.jpg"]
+	},
+	{
+		"sku": "ATC-000002",
+		"name": "Black Daily Sneakers",
+		"description": "Lightweight sneakers with a cushioned sole for all-day comfort.",
+		"price": 59,
+		"stock": 20,
+		"categoryId": "shoes",
+		"tags": ["sneakers", "running shoes"],
+		"images": ["./images/sneaker1.jpg"]
+	}
+]

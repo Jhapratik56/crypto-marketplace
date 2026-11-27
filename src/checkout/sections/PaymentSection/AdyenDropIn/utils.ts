@@ -1,10 +1,14 @@
-import { type CoreOptions } from "@adyen/adyen-web/dist/types/core/types";
-import {
-	type AdyenCheckoutInstanceOnAdditionalDetails,
-	type AdyenCheckoutInstanceOnSubmit,
-	type AdyenGatewayInitializePayload,
-	type ApplePayCallback,
+import type AdyenCheckout from "@adyen/adyen-web";
+import type {
+	AdyenCheckoutInstanceOnAdditionalDetails,
+	AdyenCheckoutInstanceOnSubmit,
+	AdyenCheckoutInstanceState,
+	AdyenGatewayInitializePayload,
+	ApplePayCallback,
+	DropinElement,
 } from "@/checkout/sections/PaymentSection/AdyenDropIn/types";
+
+type CoreOptions = Parameters<typeof AdyenCheckout>[0];
 
 interface CreateAdyenCheckoutConfigProps extends AdyenGatewayInitializePayload {
 	onSubmit: AdyenCheckoutInstanceOnSubmit;
@@ -18,17 +22,19 @@ export const createAdyenCheckoutConfig = ({
 	onSubmit,
 	onAdditionalDetails,
 }: CreateAdyenCheckoutConfigProps): CoreOptions => ({
-	paymentMethodsResponse,
+	paymentMethodsResponse: paymentMethodsResponse as unknown as CoreOptions["paymentMethodsResponse"],
 	environment,
 	clientKey,
 	onSubmit,
-	onAdditionalDetails,
+	onAdditionalDetails: async (state, element) => {
+		if (element) {
+			await onAdditionalDetails(state as AdyenCheckoutInstanceState, element as DropinElement);
+		}
+	},
 	locale: "en-US",
 	analytics: {
 		enabled: true,
 	},
-	// Any payment method specific configuration. Find the configuration specific to each payment method: https://docs.adyen.com/payment-methods
-	// For example, this is 3D Secure configuration for cards:
 	paymentMethodsConfiguration: {
 		card: {
 			hasHolderName: true,
