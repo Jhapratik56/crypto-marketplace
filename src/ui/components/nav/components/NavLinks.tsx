@@ -12,6 +12,8 @@ export const NavLinks = async () => {
 	return (
 		<>
 			<NavLink href="/products">All</NavLink>
+			<NavLink href="/blog">Blog</NavLink>
+
 			{navLinks.menu?.items?.map((item) => {
 				if (item.category) {
 					return (
@@ -20,6 +22,7 @@ export const NavLinks = async () => {
 						</NavLink>
 					);
 				}
+
 				if (item.collection) {
 					return (
 						<NavLink key={item.id} href={`/collections/${item.collection.slug}`}>
@@ -27,6 +30,7 @@ export const NavLinks = async () => {
 						</NavLink>
 					);
 				}
+
 				if (item.page) {
 					return (
 						<NavLink key={item.id} href={`/pages/${item.page.slug}`}>
@@ -34,6 +38,7 @@ export const NavLinks = async () => {
 						</NavLink>
 					);
 				}
+
 				if (item.url) {
 					return (
 						<Link key={item.id} href={item.url}>
@@ -41,6 +46,7 @@ export const NavLinks = async () => {
 						</Link>
 					);
 				}
+
 				return null;
 			})}
 		</>
