@@ -1,6 +1,5 @@
 import { Inter } from "next/font/google";
-
-//import "D:\saurya ecommerce\saleor-storefront\src\app\globals.css";
+import "./globals.css";
 import { type ReactNode } from "react";
 import { type Metadata } from "next";
 import Script from "next/script";
