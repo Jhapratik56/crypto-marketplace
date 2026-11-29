@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { type Metadata } from "next";
 import { type WithContext, type Product as ProductLd } from "schema-dts";
 import { AddToCart } from "./AddToCart";
-import { getProductBySlug, getProducts } from "@/lib/products";
+import { getProductBySlug, getProducts } from "@/lib/products-server";
 import { ProductImageWrapper } from "@/ui/atoms/ProductImageWrapper";
 
 export const revalidate = 60;

@@ -35,4 +35,4 @@ function createFirebaseAdminApp() {
 
 const app = createFirebaseAdminApp();
 
-export const db = getFirestore(app);
+export const adminDb = getFirestore(app);
