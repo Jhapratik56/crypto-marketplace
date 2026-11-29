@@ -28,7 +28,7 @@ export default function RootLayout(props: { children: ReactNode }) {
 				{adsenseClient && (
 					<Script
 						async
-						src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
+						src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6514549878313017`}
 						crossOrigin="anonymous"
 						strategy="afterInteractive"
 					/>
