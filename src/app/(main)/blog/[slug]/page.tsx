@@ -422,34 +422,36 @@ export default function BlogPostPage({ params }: Props) {
 						</div>
 
 						<div className="grid gap-7 md:grid-cols-2">
-							{relatedPosts.map((related) => (
-								<Link
-									key={related.slug}
-									href={`/blog/${related.slug}`}
-									className="group overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:-translate-y-1 hover:shadow-lg"
-								>
-									<div className="relative aspect-[16/9] bg-neutral-100">
-										<Image
-											src={related.image}
-											alt={related.imageAlt}
-											fill
-											sizes="(max-width: 768px) 100vw, 50vw"
-											className="object-cover transition duration-500 group-hover:scale-105"
-										/>
-									</div>
-									<div className="p-6">
-										<span className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-											{related.category}
-										</span>
-										<h3 className="mt-3 text-xl font-extrabold leading-snug group-hover:underline">
-											{related.title}
-										</h3>
-										<p className="mt-3 line-clamp-3 text-sm leading-7 text-neutral-600">
-											{related.description}
-										</p>
-									</div>
-								</Link>
-							))}
+							{relatedPosts
+								.filter((related): related is NonNullable<typeof related> => related !== undefined)
+								.map((related) => (
+									<Link
+										key={related.slug}
+										href={`/blog/${related.slug}`}
+										className="group overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:-translate-y-1 hover:shadow-lg"
+									>
+										<div className="relative aspect-[16/9] bg-neutral-100">
+											<Image
+												src={related.image}
+												alt={related.imageAlt}
+												fill
+												sizes="(max-width: 768px) 100vw, 50vw"
+												className="object-cover transition duration-500 group-hover:scale-105"
+											/>
+										</div>
+										<div className="p-6">
+											<span className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+												{related.category}
+											</span>
+											<h3 className="mt-3 text-xl font-extrabold leading-snug group-hover:underline">
+												{related.title}
+											</h3>
+											<p className="mt-3 line-clamp-3 text-sm leading-7 text-neutral-600">
+												{related.description}
+											</p>
+										</div>
+									</Link>
+								))}
 						</div>
 					</div>
 				</section>
