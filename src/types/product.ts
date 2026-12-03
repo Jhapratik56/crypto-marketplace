@@ -11,6 +11,7 @@ export interface Product {
 	brand?: string;
 	tags?: string[];
 	images: string[];
+	imageAlts?: string[];
 	seoTitle: string; // max 60 chars
 	seoDescription: string; // max 160 chars
 	keywords: string[];
