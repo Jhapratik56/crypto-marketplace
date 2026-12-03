@@ -3,6 +3,8 @@ import { apiError, crRequest } from "@/lib/cryptorefills";
 
 export const runtime = "nodejs";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: NextRequest) {
 	try {
 		const country = (request.nextUrl.searchParams.get("country") || "US").toUpperCase();
