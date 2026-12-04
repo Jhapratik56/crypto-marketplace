@@ -382,16 +382,18 @@ export default function BlogPostPage({ params }: Props) {
 							<p className="mt-5 text-base leading-8 text-neutral-700">{post.conclusion}</p>
 						</section>
 
-						{/* FAQs */}
+						{/* FAQs - All answers expanded by default */}
 						{post.faqs.length > 0 && (
 							<section className="border-t border-neutral-200 py-10">
 								<h2 className="mb-6 text-2xl font-extrabold">Frequently Asked Questions</h2>
-								<div className="space-y-4">
+
+								<div className="divide-y divide-neutral-200">
 									{post.faqs.map((faq, index) => (
-										<details key={index} className="group rounded-xl border border-neutral-200 p-5">
-											<summary className="cursor-pointer font-bold leading-7">{faq.question}</summary>
-											<p className="mt-4 text-sm leading-7 text-neutral-600">{faq.answer}</p>
-										</details>
+										<div key={index} className="py-6 first:pt-0 last:pb-0">
+											<h3 className="text-lg font-bold leading-7 text-neutral-900">{faq.question}</h3>
+
+											<p className="mt-3 text-base leading-7 text-neutral-600">{faq.answer}</p>
+										</div>
 									))}
 								</div>
 							</section>
