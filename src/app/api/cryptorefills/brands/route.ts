@@ -1,8 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { apiError, crRequest } from "@/lib/cryptorefills";
+import { adminDb } from "@/lib/firebase-admin";
 
 export const runtime = "nodejs";
-
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
@@ -13,10 +12,24 @@ export async function GET(request: NextRequest) {
 			return NextResponse.json({ error: "Invalid country code" }, { status: 400 });
 		}
 
-		const data = await crRequest<unknown>("/v2/brands", request, { query: { country_code: country } });
+		const snapshot = await adminDb
+			.collection("cryptorefills_brands")
+			.where("country_code", "==", country)
+			.get();
 
-		return NextResponse.json(data);
+		const brands = snapshot.docs.map((doc) => ({
+			id: doc.id,
+			...doc.data(),
+		}));
+
+		return NextResponse.json({
+			country_code: country,
+			count: brands.length,
+			brands,
+		});
 	} catch (error) {
-		return apiError(error);
+		console.error("CryptoRefills brands error:", error);
+
+		return NextResponse.json({ error: "Unable to load brands" }, { status: 500 });
 	}
 }

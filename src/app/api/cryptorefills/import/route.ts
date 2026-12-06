@@ -11,10 +11,30 @@ export async function POST(request: NextRequest) {
 	}
 
 	try {
-		const body = (await request.json()) as { countryCode?: string };
-		const countryCode = String(body.countryCode || "US");
+		let body: { countryCode?: string; country?: string } = {};
 
-		const result = await importCryptoRefillsCountry(request, countryCode);
+		// Read JSON only when a request body is provided.
+		const contentType = request.headers.get("content-type") || "";
+
+		if (contentType.includes("application/json")) {
+			const rawBody = await request.text();
+
+			if (rawBody.trim()) {
+				try {
+					body = JSON.parse(rawBody) as {
+						countryCode?: string;
+						country?: string;
+					};
+				} catch {
+					return NextResponse.json({ error: "Invalid JSON request body" }, { status: 400 });
+				}
+			}
+		}
+
+		const countryCode =
+			body.countryCode || body.country || request.nextUrl.searchParams.get("country") || "US";
+
+		const result = await importCryptoRefillsCountry(request, String(countryCode));
 
 		return NextResponse.json(result);
 	} catch (error) {
