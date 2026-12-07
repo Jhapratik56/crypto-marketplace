@@ -1,18 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { FieldPath, type Query } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase-admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type CryptoRefillsProduct = {
-	id: string;
-	category?: unknown;
-	brand?: unknown;
-	brand_id?: unknown;
-	family?: unknown;
-	product_id?: unknown;
-	[key: string]: unknown;
-};
+const PAGE_SIZE = 24;
 
 export async function GET(request: NextRequest) {
 	try {
@@ -23,7 +16,7 @@ export async function GET(request: NextRequest) {
 		const category = params.get("category");
 		const brandId = params.get("brand_id");
 		const familyName = params.get("family_name");
-		const search = params.get("search")?.trim().toLowerCase();
+		const cursor = params.get("cursor");
 
 		if (!/^[A-Z]{2}$/.test(country)) {
 			return NextResponse.json({ error: "Invalid country code" }, { status: 400 });
@@ -33,48 +26,54 @@ export async function GET(request: NextRequest) {
 			return NextResponse.json({ error: "Only USDC products are supported" }, { status: 400 });
 		}
 
-		const snapshot = await adminDb
+		let query: Query = adminDb
 			.collection("cryptorefills_products")
 			.where("country_code", "==", country)
-			.where("coin", "==", "USDC")
-			.get();
+			.where("coin", "==", "USDC");
 
-		let products: CryptoRefillsProduct[] = snapshot.docs.map((doc) => ({
+		if (category) {
+			query = query.where("category", "==", category);
+		}
+
+		if (brandId) {
+			query = query.where("brand_id", "==", brandId);
+		}
+
+		if (familyName) {
+			query = query.where("family", "==", familyName);
+		}
+
+		query = query.orderBy(FieldPath.documentId());
+
+		if (cursor) {
+			const cursorSnapshot = await adminDb.collection("cryptorefills_products").doc(cursor).get();
+
+			if (!cursorSnapshot.exists) {
+				return NextResponse.json({ error: "Invalid pagination cursor" }, { status: 400 });
+			}
+
+			query = query.startAfter(cursorSnapshot);
+		}
+
+		const snapshot = await query.limit(PAGE_SIZE + 1).get();
+
+		const hasMore = snapshot.docs.length > PAGE_SIZE;
+		const pageDocs = snapshot.docs.slice(0, PAGE_SIZE);
+
+		const products = pageDocs.map((doc) => ({
 			id: doc.id,
 			...doc.data(),
 		}));
 
-		if (category) {
-			products = products.filter(
-				(product) =>
-					String((product ).category || "").toLowerCase() === category.toLowerCase(),
-			);
-		}
-
-		if (brandId) {
-			products = products.filter((product) => (product ).brand_id === brandId);
-		}
-
-		if (familyName) {
-			products = products.filter(
-				(product) => String(product.family || "").toLowerCase() === familyName.toLowerCase(),
-			);
-		}
-
-		if (search) {
-			products = products.filter((product) => {
-				const brand = String(product.brand || "").toLowerCase();
-				const family = String((product as { family?: unknown }).family || "").toLowerCase();
-				const productId = String((product as { product_id?: unknown }).product_id || "").toLowerCase();
-
-				return brand.includes(search) || family.includes(search) || productId.includes(search);
-			});
-		}
+		const nextCursor = hasMore && pageDocs.length > 0 ? pageDocs[pageDocs.length - 1].id : null;
 
 		return NextResponse.json({
 			country_code: country,
 			coin: "USDC",
 			count: products.length,
+			pageSize: PAGE_SIZE,
+			hasMore,
+			nextCursor,
 			products,
 		});
 	} catch (error) {
